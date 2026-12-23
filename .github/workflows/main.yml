@@ -1,0 +1,42 @@
+
+name: Extract KLARO project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          set -e
+          mkdir extracted
+          unzip -q Klaro_android_prototype.zip -d extracted
+
+          shopt -s dotglob nullglob
+          items=(extracted/*)
+
+          if [ "${#items[@]}" -eq 1 ] && [ -d "${items[0]}" ]; then
+            SOURCE="${items[0]}"
+          else
+            SOURCE="extracted"
+          fi
+
+          cp -R "$SOURCE"/. .
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract KLARO Android project"
+            git push
+          fi
+
